@@ -1,0 +1,23 @@
+--============================Creating a view after creating a CTE to rank Sales Channels based on the units sold and Revenue==================================================
+CREATE VIEW Channel_Summary AS
+WITH Channel_Summary AS (
+SELECT 
+	
+	Sales_Channel,
+	SUM(Order_Quantity * Unit_Price) AS Revenue,
+	SUM(Order_Quantity) AS Units_Sold,
+	COUNT(Distinct OrderNumber) AS Orders
+
+FROM US_Regional_Sales_Data
+GROUP BY Sales_Channel)
+
+SELECT
+	Sales_Channel,
+	Revenue,
+	Units_Sold,
+	Orders,
+	
+	RANK() OVER(ORDER BY Revenue DESC) AS Revenue_Rank,
+	RANK() OVER(ORDER BY Units_Sold DESC) AS Order_Rank
+FROM Channel_Summary
+
