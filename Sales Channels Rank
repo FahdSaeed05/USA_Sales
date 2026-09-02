@@ -16,7 +16,9 @@ SELECT
 	Revenue,
 	Units_Sold,
 	Orders,
-	
+
+
+--====================CTE TO categorise discount bands and the creating a view to analyse it==============================
 	RANK() OVER(ORDER BY Revenue DESC) AS Revenue_Rank,
 	RANK() OVER(ORDER BY Units_Sold DESC) AS Order_Rank
 FROM Channel_Summary
