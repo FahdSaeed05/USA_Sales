@@ -16,10 +16,39 @@ SELECT
 	Revenue,
 	Units_Sold,
 	Orders,
-
-
---====================CTE TO categorise discount bands and the creating a view to analyse it==============================
 	RANK() OVER(ORDER BY Revenue DESC) AS Revenue_Rank,
 	RANK() OVER(ORDER BY Units_Sold DESC) AS Order_Rank
 FROM Channel_Summary
 
+
+--====================CTE TO categorise discount bands and the creating a view to analyse it==============================
+
+CREATE VIEW Discount_Bands AS
+
+WITH Discount_bands AS
+(
+	SELECT 
+	*,
+	CASE 
+		WHEN Discount_Applied = 0 THEN '0%'
+			WHEN Discount_Applied > 0
+				 AND Discount_Applied <= 0.05 THEN '1-5%'
+		WHEN Discount_Applied > 0.05
+				AND Discount_Applied <= 0.10 THEN '6-10%'
+		WHEN Discount_Applied > 0.10
+				AND Discount_Applied <= 0.20 THEN '11-20%'
+		WHEN Discount_Applied > 0.20 THEN '20%+'
+	END AS Discount_Band
+	FROM US_Regional_Sales_Data
+	)
+	SELECT
+		Discount_Band,
+		SUM(Unit_Price * Order_Quantity) AS Revenue,
+		SUM(Order_Quantity) AS Units_Sold,
+		ROUND(AVG(Unit_Price), 2) AS AVG_Unit_Price,
+		ROUND(SUM(Unit_Price *Order_Quantity)
+		/ COUNT(DISTINCT OrderNumber),
+		2) AS Revenue_Per_Order
+	FROM Discount_bands
+	GROUP BY Discount_Band
+	
